@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JetBlog — Modern Content Platform 📝</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --bg-dark: #0f172a;
+            --accent: #6366f1;
+            --surface: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .glass-nav {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+        }
+
+        .article-card {
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .article-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            transition: opacity 0.2s ease;
+        }
+
+        .btn-gradient:hover {
+            opacity: 0.9;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: var(--surface);
+            border-radius: 10px;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .badge {
+            background: rgba(99, 102, 241, 0.1);
+            color: #818cf8;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="custom-scrollbar">
+
+    <!-- Navigation -->
+    <nav class="glass-nav fixed top-0 w-full px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="router.navigate('home')">
+            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+                <i data-lucide="zap" class="text-white w-5 h-5"></i>
+            </div>
+            <span class="text-xl font-bold tracking-tight">JetBlog</span>
+        </div>
+        
+        <div class="hidden md:flex items-center gap-8">
+            <a href="#" onclick="router.navigate('home')" class="hover:text-indigo-400 transition">Explore</a>
+            <a href="#" class="text-muted hover:text-white transition">Trending</a>
+            <a href="#" class="text-muted hover:text-white transition">Newsletter</a>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <button onclick="ui.toggleSearch()" class="p-2 hover:bg-slate-800 rounded-full transition">
+                <i data-lucide="search" class="w-5 h-5"></i>
+            </button>
+            <div id="auth-buttons">
+                <button onclick="ui.showAuth('login')" class="text-sm font-medium px-4 py-2 hover:text-indigo-400">Login</button>
+                <button onclick="ui.showAuth('signup')" class="btn-gradient text-sm font-medium px-5 py-2 rounded-full shadow-lg">Get Started</button>
+            </div>
+            <div id="user-menu" class="hidden flex items-center gap-3">
+                <button onclick="router.navigate('create')" class="p-2 bg-slate-800 rounded-lg hover:bg-slate-700 transition">
+                    <i data-lucide="plus" class="w-5 h-5"></i>
+                </button>
+                <div onclick="ui.toggleProfile()" class="w-9 h-9 bg-indigo-500 rounded-full flex items-center justify-center cursor-pointer overflow-hidden border-2 border-slate-700">
+                    <img id="user-avatar" src="https://ui-avatars.com/api/?name=User&background=6366f1&color=fff" alt="User">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="app-container" class="pt-24 min-h-screen px-6 max-w-7xl mx-auto pb-20">
+        <!-- Views will be injected here -->
+    </main>
+
+    <!-- Search Overlay -->
+    <div id="search-modal" class="fixed inset-0 z-[2000] hidden">
+        <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" onclick="ui.toggleSearch()"></div>
+        <div class="relative max-w-2xl mx-auto mt-20 px-4">
+            <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+                <div class="p-4 flex items-center gap-3 border-b border-slate-800">
+                    <i data-lucide="search" class="text-slate-400"></i>
+                    <input type="text" id="search-input" placeholder="Search articles, topics, or authors..." class="bg-transparent w-full text-lg border-none focus:ring-0 text-white">
+                </div>
+                <div id="search-results" class="max-h-[60vh] overflow-y-auto p-2">
+                    <!-- Results -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-md" onclick="ui.closeAuth()"></div>
+        <div class="relative bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-8 shadow-2xl animate-fade-in">
+            <h2 id="auth-title" class="text-3xl font-bold mb-2">Welcome Back</h2>
+            <p id="auth-subtitle" class="text-slate-400 mb-8">Enter your details to access your account.</p>
+            
+            <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-4">
+                <div id="name-field" class="hidden">
+                    <label class="block text-sm font-medium mb-1 text-slate-300">Full Name</label>
+                    <input type="text" id="auth-name" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1 text-slate-300">Email Address</label>
+                    <input type="email" id="auth-email" required class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1 text-slate-300">Password</label>
+                    <input type="password" id="auth-pass" required class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white">
+                </div>
+                <button type="submit" class="w-full btn-gradient py-3 rounded-xl font-bold text-white mt-4 shadow-lg active:scale-[0.98] transition">
+                    Continue
+                </button>
+            </form>
+            
+            <p class="mt-6 text-center text-slate-400 text-sm">
+                <span id="auth-switch-text">Don't have an account?</span>
+                <button onclick="ui.toggleAuthMode()" class="text-indigo-400 font-semibold hover:underline" id="auth-switch-btn">Sign Up</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-8 right-8 z-[3000] translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 border border-slate-700 text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+        <div id="toast-icon"></div>
+        <span id="toast-message"></span>
+    </div>
+
+    <script>
+        /**
+         * INITIAL DATA & STATE
+         */
+        const state = {
+            currentUser: JSON.parse(localStorage.getItem('user')) || null,
+            articles: JSON.parse(localStorage.getItem('articles')) || [
+                {
+                    id: 1,
+                    title: "The Future of Artificial Intelligence in Software Creation",
+                    excerpt: "Exploring how LLMs and agentic workflows are changing the way we build and ship software in 2024.",
+                    content: "Artificial Intelligence has moved beyond simple code completion... <p>The era of AI software engineers is here. Developers are no longer just writing syntax; they are orchestrating agents that build entire features in seconds. This shift requires a new mental model where high-level design and prompt engineering become the primary skills.</p><img src='https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=1000' class='rounded-2xl my-6' />",
+                    author: "Alex Rivers",
+                    category: "Technology",
+                    readingTime: "5 min read",
+                    date: "Oct 24, 2023",
+                    image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800",
+                    tags: ["AI", "Future", "Software"]
+                },
+                {
+                    id: 2,
+                    title: "Minimalist Design: Less is More in UI/UX",
+                    excerpt: "A deep dive into why industry leaders like Linear and Stripe are leaning into cleaner, focused interfaces.",
+                    content: "Minimalism isn't just about white space... <p>It's about intentionality. By removing distractions, we guide users toward their goals more naturally. Every element should serve a purpose.</p>",
+                    author: "Sarah Chen",
+                    category: "Design",
+                    readingTime: "4 min read",
+                    date: "Oct 22, 2023",
+                    image: "https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&q=80&w=800",
+                    tags: ["UX", "Design", "Trends"]
+                },
+                {
+                    id: 3,
+                    title: "Mastering the Serverless Edge",
+                    excerpt: "Building globally distributed applications with zero cold starts using modern edge computing platforms.",
+                    content: "Edge computing is revolutionizing the web... <p>latency is the killer of conversion. By bringing logic closer to the user, we can deliver sub-100ms experiences worldwide.</p>",
+                    author: "Marcus Thorne",
+                    category: "Backend",
+                    readingTime: "7 min read",
+                    date: "Oct 20, 2023",
+                    image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=800",
+                    tags: ["Node", "Cloud", "Backend"]
+                }
+            ],
+            categories: ["Technology", "Design", "Backend", "Productivity", "AI"],
+            currentView: 'home'
+        };
+
+        /**
+         * CORE UI UTILITIES
+         */
+        const ui = {
+            init: () => {
+                lucide.createIcons();
+                ui.refreshAuthUI();
+                router.init();
+                ui.setupSearch();
+            },
+
+            refreshAuthUI: () => {
+                const isLogged = !!state.currentUser;
+                document.getElementById('auth-buttons').classList.toggle('hidden', isLogged);
+                document.getElementById('user-menu').classList.toggle('hidden', !isLogged);
+                if (isLogged) {
+                    document.getElementById('user-avatar').src = `https://ui-avatars.com/api/?name=${state.currentUser.name}&background=6366f1&color=fff`;
+                }
+            },
+
+            showAuth: (mode) => {
+                const modal = document.getElementById('auth-modal');
+                const title = document.getElementById('auth-title');
+                const subtitle = document.getElementById('auth-subtitle');
+                const nameField = document.getElementById('name-field');
+                const switchBtn = document.getElementById('auth-switch-btn');
+                const switchText = document.getElementById('auth-switch-text');
+
+                modal.classList.remove('hidden');
+                if (mode === 'signup') {
+                    title.innerText = "Create Account";
+                    subtitle.innerText = "Join the community of forward-thinkers.";
+                    nameField.classList.remove('hidden');
+                    switchBtn.innerText = "Log In";
+                    switchText.innerText = "Already have an account? ";
+                } else {
+                    title.innerText = "Welcome Back";
+                    subtitle.innerText = "Enter your details to access your account.";
+                    nameField.classList.add('hidden');
+                    switchBtn.innerText = "Sign Up";
+                    switchText.innerText = "Don't have an account? ";
+                }
+            },
+
+            closeAuth: () => document.getElementById('auth-modal').classList.add('hidden'),
+
+            toggleAuthMode: () => {
+                const isLogin = document.getElementById('auth-title').innerText === 'Welcome Back';
+                ui.showAuth(isLogin ? 'signup' : 'login');
+            },
+
+            toggleSearch: () => {
+                const modal = document.getElementById('search-modal');
+                modal.classList.toggle('hidden');
+                if (!modal.classList.contains('hidden')) {
+                    document.getElementById('search-input').focus();
+                }
+            },
+
+            setupSearch: () => {
+                const input = document.getElementById('search-input');
+                const results = document.getElementById('search-results');
+                
+                input.oninput = (e) => {
+                    const query = e.target.value.toLowerCase();
+                    if (!query) {
+                        results.innerHTML = '';
+                        return;
+                    }
+                    
+                    const filtered = state.articles.filter(a => 
+                        a.title.toLowerCase().includes(query) || 
+                        a.category.toLowerCase().includes(query)
+                    );
+
+                    results.innerHTML = filtered.map(a => `
+                        <div onclick="router.navigate('article', ${a.id}); ui.toggleSearch()" class="p-3 hover:bg-slate-800 rounded-xl cursor-pointer flex items-center gap-4 transition">
+                            <img src="${a.image}" class="w-12 h-12 rounded-lg object-cover">
+                            <div>
+                                <h4 class="font-medium text-slate-100">${a.title}</h4>
+                                <span class="text-xs text-slate-500">${a.category} • ${a.author}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                };
+            },
+
+            notify: (msg, type = 'success') => {
+                const toast = document.getElementById('toast');
+                const toastMsg = document.getElementById('toast-message');
+                const toastIcon = document.getElementById('toast-icon');
+                
+                toastMsg.innerText = msg;
+                toastIcon.innerHTML = type === 'success' 
+                    ? '<i data-lucide="check-circle" class="text-emerald-400"></i>' 
+                    : '<i data-lucide="alert-circle" class="text-red-400"></i>';
+                
+                lucide.createIcons();
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                
+                setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 3000);
+            },
+
+            toggleProfile: () => {
+                if (confirm('Logout of your account?')) {
+                    state.currentUser = null;
+                    localStorage.removeItem('user');
+                    ui.refreshAuthUI();
+                    ui.notify('Logged out successfully');
+                }
+            }
+        };
+
+        /**
+         * ROUTING ENGINE
+         */
+        const router = {
+            init: () => {
+                const path = window.location.hash.slice(1);
+                router.handleRoute(path || 'home');
+            },
+
+            navigate: (view, id = null) => {
+                state.currentView = view;
+                router.handleRoute(view, id);
+                window.scrollTo(0, 0);
+            },
+
+            handleRoute: (view, id) => {
+                const container = document.getElementById('app-container');
+                container.innerHTML = '<div class="opacity-0"></div>'; // Smooth transition start
+                
+                setTimeout(() => {
+                    switch(view) {
+                        case 'home':
+                            container.innerHTML = views.home();
+                            break;
+                        case 'article':
+                            const article = state.articles.find(a => a.id == id);
+                            container.innerHTML = article ? views.article(article) : views.error();
+                            break;
+                        case 'create':
+                            if (!state.currentUser) {
+                                ui.showAuth('login');
+                                return;
+                            }
+                            container.innerHTML = views.create();
+                            break;
+                        default:
+                            container.innerHTML = views.home();
+                    }
+                    lucide.createIcons();
+                }, 50);
+            }
+        };
+
+        /**
+         * VIEW TEMPLATES
+         */
+        const views = {
+            home: () => `
+                <div class="animate-fade-in">
+                    <header class="mb-12">
+                        <h1 class="text-4xl md:text-6xl font-extrabold mb-4 tracking-tight">The Modern Pulse.</h1>
+                        <p class="text-slate-400 text-lg md:text-xl max-w-2xl">Discover deep dives on technology, design thinking, and the future of creative engineering.</p>
+                        
+                        <div class="mt-8 flex gap-2 overflow-x-auto pb-4 custom-scrollbar">
+                            <button class="px-5 py-2 bg-indigo-600 rounded-full text-sm font-medium">All Stories</button>
+                            ${state.categories.map(cat => `
+                                <button class="px-5 py-2 bg-slate-800 hover:bg-slate-700 transition rounded-full text-sm font-medium text-slate-300">
+                                    ${cat}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </header>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        ${state.articles.map(article => `
+                            <article class="article-card rounded-3xl overflow-hidden cursor-pointer" onclick="router.navigate('article', ${article.id})">
+                                <img src="${article.image}" class="w-full h-56 object-cover" alt="${article.title}">
+                                <div class="p-6">
+                                    <div class="flex items-center gap-2 mb-3">
+                                        <span class="badge px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">${article.category}</span>
+                                        <span class="text-slate-500 text-xs">${article.readingTime}</span>
+                                    </div>
+                                    <h3 class="text-xl font-bold mb-2 leading-tight">${article.title}</h3>
+                                    <p class="text-slate-400 text-sm line-clamp-2 mb-4">${article.excerpt}</p>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center font-bold text-xs">
+                                            ${article.author[0]}
+                                        </div>
+                                        <div class="flex flex-col">
+                                            <span class="text-xs font-semibold">${article.author}</span>
+                                            <span class="text-[10px] text-slate-500">${article.date}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        `).join('')}
+                    </div>
+                </div>
+            `,
+
+            article: (a) => `
+                <div class="animate-fade-in max-w-3xl mx-auto">
+                    <button onclick="router.navigate('home')" class="mb-8 flex items-center gap-2 text-slate-400 hover:text-white transition">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Feed
+                    </button>
+                    
+                    <div class="flex items-center gap-2 mb-6">
+                        <span class="badge px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest">${a.category}</span>
+                        <span class="text-slate-500">•</span>
+                        <span class="text-slate-500 text-sm">${a.readingTime}</span>
+                    </div>
+                    
+                    <h1 class="text-4xl md:text-5xl font-extrabold mb-8 leading-tight">${a.title}</h1>
+                    
+                    <div class="flex items-center justify-between mb-10 pb-10 border-b border-slate-800">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-indigo-500 flex items-center justify-center font-bold text-lg text-white">
+                                ${a.author[0]}
+                            </div>
+                            <div>
+                                <div class="font-bold">${a.author}</div>
+                                <div class="text-sm text-slate-500">Published on ${a.date}</div>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="p-2 hover:bg-slate-800 rounded-full transition"><i data-lucide="share-2" class="w-5 h-5"></i></button>
+                            <button class="p-2 hover:bg-slate-800 rounded-full transition"><i data-lucide="bookmark" class="w-5 h-5"></i></button>
+                        </div>
+                    </div>
+
+                    <img src="${a.image}" class="w-full aspect-video object-cover rounded-3xl mb-12 shadow-2xl">
+
+                    <div class="prose prose-invert prose-indigo max-w-none text-slate-300 text-lg leading-relaxed space-y-6">
+                        ${a.content}
+                    </div>
+
+                    <div class="mt-16 pt-10 border-t border-slate-800">
+                        <h4 class="text-xl font-bold mb-6">Related Tags</h4>
+                        <div class="flex gap-3">
+                            ${(a.tags || []).map(t => `<span class="bg-slate-800 px-4 py-2 rounded-xl text-sm hover:bg-slate-700 cursor-pointer transition">#${t}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `,
+
+            create: () => `
+                <div class="animate-fade-in max-w-2xl mx-auto bg-slate-900 border border-slate-800 p-8 rounded-3xl">
+                    <h2 class="text-3xl font-bold mb-2">Create New Story</h2>
+                    <p class="text-slate-400 mb-8">Share your knowledge with the community.</p>
+                    
+                    <form onsubmit="handlePostSubmit(event)" class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-slate-300">Article Title</label>
+                            <input type="text" id="post-title" required placeholder="What's the big idea?" 
+                                class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white text-lg">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2 text-slate-300">Category</label>
+                                <select id="post-category" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white">
+                                    ${state.categories.map(c => `<option value="${c}">${c}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2 text-slate-300">Cover Image URL</label>
+                                <input type="text" id="post-image" placeholder="https://..." 
+                                    class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-slate-300">Excerpt</label>
+                            <textarea id="post-excerpt" rows="2" placeholder="Brief summary of your article..." 
+                                class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-slate-300">Content (Markdown supported)</label>
+                            <textarea id="post-content" rows="8" required placeholder="Write your heart out..." 
+                                class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white font-mono text-sm"></textarea>
+                        </div>
+
+                        <div class="flex gap-4 pt-4">
+                            <button type="submit" class="flex-1 btn-gradient py-4 rounded-2xl font-bold text-white shadow-xl active:scale-[0.98] transition">
+                                Publish Article
+                            </button>
+                            <button type="button" onclick="router.navigate('home')" class="px-8 bg-slate-800 rounded-2xl font-bold hover:bg-slate-700 transition">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `,
+
+            error: () => `
+                <div class="text-center py-20 px-4">
+                    <h1 class="text-9xl font-black text-slate-800">404</h1>
+                    <p class="text-2xl font-bold mb-8">Oops! This story hasn't been written yet.</p>
+                    <button onclick="router.navigate('home')" class="btn-gradient px-8 py-3 rounded-xl font-bold">Return Home</button>
+                </div>
+            `
+        };
+
+        /**
+         * ACTIONS & LOGIC
+         */
+        const handleAuth = (e) => {
+            e.preventDefault();
+            const isSignup = document.getElementById('auth-title').innerText === 'Create Account';
+            const email = document.getElementById('auth-email').value;
+            const name = isSignup ? document.getElementById('auth-name').value : email.split('@')[0];
+            
+            // Simulation logic
+            const user = { name, email, id: Date.now() };
+            state.currentUser = user;
+            localStorage.setItem('user', JSON.stringify(user));
+            
+            ui.closeAuth();
+            ui.refreshAuthUI();
+            ui.notify(`Welcome, ${name}!`);
+        };
+
+        const handlePostSubmit = (e) => {
+            e.preventDefault();
+            
+            const newPost = {
+                id: Date.now(),
+                title: document.getElementById('post-title').value,
+                category: document.getElementById('post-category').value,
+                image: document.getElementById('post-image').value || "https://images.unsplash.com/photo-1620121692029-d088224ddc74?auto=format&fit=crop&q=80&w=800",
+                excerpt: document.getElementById('post-excerpt').value,
+                content: document.getElementById('post-content').value,
+                author: state.currentUser.name,
+                date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                readingTime: "3 min read",
+                tags: []
+            };
+
+            state.articles.unshift(newPost);
+            localStorage.setItem('articles', JSON.stringify(state.articles));
+            
+            ui.notify('Article published successfully!');
+            router.navigate('home');
+        };
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', ui.init);
+        window.addEventListener('popstate', router.init);
+    </script>
+</body>
+</html>
